@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η θέση ενός σώματος</title>
+<meta name="description" content="Διαδραστική προσομοίωση για μαθητές Λυκείου: προσδιορισμός της θέσης ενός σώματος πάνω σε άξονα.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#151a28,#e9ecf5);--mute:light-dark(#5b6476,#9ca5b8);--line:light-dark(#dfe3eb,#2a3148);--card:light-dark(#f6f7fa,#161b2e);--stage:light-dark(#fbfbf8,#12172a);--pos:light-dark(#2457c5,#6aa0ff);--neg:light-dark(#b85c00,#ffa53d);--vec:light-dark(#d62d3a,#ff5a66);--ok:light-dark(#0a7d55,#4fd6a0);--far:light-dark(#e9ecf1,#20273d);--farD:light-dark(#c3cad6,#3a4463)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,32px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance;font-weight:800}
+h2{font-size:21px;margin:0 0 8px;line-height:1.2}
+.v{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-weight:700}
+.vec{position:relative;display:inline-block}
+.vec::before{content:"→";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font:700 .8em/1 system-ui,sans-serif}
+.intro{color:var(--mute);max-width:66ch;margin:0}
+.btn{font:600 15px/1.15 Commissioner,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--vec);outline-offset:2px}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#svg{display:block;width:100%;height:330px;user-select:none;-webkit-user-select:none}
+.h{cursor:grab;touch-action:none;outline:none}
+.h:active{cursor:grabbing}.h.off{cursor:default;touch-action:auto}
+.ring{fill:none;stroke:none}.h:focus-visible .ring{stroke:var(--vec);stroke-width:3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:14px;color:var(--mute);margin:0 0 6px}.row+.lbl{margin-top:14px}
+.big{font-size:clamp(32px,6vw,44px);font-weight:800;line-height:1.1;white-space:nowrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.msg{margin:12px 0 0}
+.task{font-size:18px;font-weight:600;margin:0 0 10px;line-height:1.4}
+.fb{margin:12px 0 0;font-weight:600;min-height:1.55em}.fb.good{color:var(--ok)}.fb.bad{color:var(--vec)}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+@media(max-width:760px) and (min-height:660px){.stage{position:sticky;top:0;z-index:1}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<h1>Η θέση ενός σώματος</h1>
+<p class="intro">Σύρε τον μαθητή ή το σημείο Ο και δες πώς αλλάζει η θέση. Μπορείς να αλλάξεις και τη θετική φορά.</p>
+
+<div class="row" style="margin:16px 0 12px"><button class="btn" id="mFree" aria-pressed="true">Εξερεύνηση</button><button class="btn" id="mTask" aria-pressed="false">Προκλήσεις</button></div>
+
+<div class="stage"><svg id="svg" role="group" aria-label="Άξονας x με έναν μαθητή και το σημείο αναφοράς Ο">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#fdfeff"/><stop offset="1" stop-color="#dcecf7"/></linearGradient>
+  <linearGradient id="gr" x2="0" y2="1"><stop offset="0" stop-color="#b9d493"/><stop offset="1" stop-color="#8fb566"/></linearGradient>
+  <linearGradient id="wall"><stop offset="0" stop-color="#fbf1dc"/><stop offset="1" stop-color="#e6d3ae"/></linearGradient>
+  <linearGradient id="roof" x2="0" y2="1"><stop offset="0" stop-color="#cf7a55"/><stop offset="1" stop-color="#a9502f"/></linearGradient>
+  <linearGradient id="gl" x2="1" y2="1"><stop offset="0" stop-color="#d8ecf7"/><stop offset=".5" stop-color="#9cc3da"/><stop offset="1" stop-color="#6f9db9"/></linearGradient>
+  <linearGradient id="door"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#68401f"/></linearGradient>
+  <linearGradient id="trunk"><stop offset="0" stop-color="#9a7350"/><stop offset="1" stop-color="#5d4029"/></linearGradient>
+  <radialGradient id="leaf" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#9ccb68"/><stop offset=".6" stop-color="#5f9a40"/><stop offset="1" stop-color="#3d7230"/></radialGradient>
+  <linearGradient id="sch"><stop offset="0" stop-color="#f7ead2"/><stop offset="1" stop-color="#e2cba0"/></linearGradient>
+  <linearGradient id="hood"><stop offset="0" stop-color="#1c7c62"/><stop offset=".6" stop-color="#34a888"/><stop offset="1" stop-color="#278f72"/></linearGradient>
+  <linearGradient id="bag"><stop offset="0" stop-color="#5b3d93"/><stop offset="1" stop-color="#8460c0"/></linearGradient>
+  <radialGradient id="skin" cx=".65" cy=".35" r=".8"><stop offset="0" stop-color="#f9d9ba"/><stop offset="1" stop-color="#dca67c"/></radialGradient>
+  <linearGradient id="hair" x2="0" y2="1"><stop offset="0" stop-color="#6b4730"/><stop offset="1" stop-color="#352117"/></linearGradient>
+ </defs>
+ <g id="back"></g>
+ <g id="hO" class="h" tabindex="0" role="slider" aria-label="Σημείο αναφοράς Ο"><rect x="-24" y="-24" width="48" height="48" fill="transparent"/><circle r="17" fill="var(--ink)"/><text y="6" text-anchor="middle" fill="var(--bg)" font-size="17" font-weight="800">Ο</text><circle class="ring" r="22"/></g>
+ <g id="hB" class="h" tabindex="0" role="slider" aria-label="Μαθητής"><rect x="-24" y="-96" width="48" height="102" fill="transparent"/>
+  <g id="kid"><g id="kz" stroke-linecap="round" stroke-linejoin="round">
+   <ellipse cx="0" cy="0" rx="17" ry="2.500" fill="#1d2a1a" opacity=".25"/>
+   <path id="armF" fill="none" stroke="#1a6f57" stroke-width="5.500"/><circle id="hF" r="2.500" fill="#d49b70"/>
+   <path id="legF" fill="none" stroke="#2c4468" stroke-width="7"/><g id="shF"><path d="M-3.500,-4.500h5.500q1,2 5,2.800q1.500,.5 1.300,2.200h-12q-.8,-2.500 .2,-5z" fill="#c9ced6"/><path d="M-3.900,-.6h12.300" stroke="#8b93a0" stroke-width="1.300"/></g>
+   <path id="legN" fill="none" stroke="#3f639a" stroke-width="7.500"/><g id="shN"><path d="M-3.500,-4.500h5.500q1,2 5,2.800q1.500,.5 1.300,2.200h-12q-.8,-2.500 .2,-5z" fill="#f7f8fa"/><path d="M-3.900,-.6h12.300" stroke="#d14b46" stroke-width="1.300"/></g>
+   <path d="M-6,-64q-11,-1 -11.500,9v10q0,4.500 4.500,4.500h7z" fill="url(#bag)"/><path d="M-16.500,-51q3,-1.500 6,0v7.500h-5q-1.500,-.5 -1.500,-2.500z" fill="#4c3180"/><path d="M-12,-64.500q0,-3 3,-3" fill="none" stroke="#4c3180" stroke-width="1.500"/>
+   <path d="M-1.500,-71h6v6h-6z" fill="#cf9870"/>
+   <path d="M-5.500,-65.500Q0,-68.500 5,-65.500Q8.800,-60 8,-50L7.500,-39.500Q0,-37.500 -6.500,-39.500Q-8.300,-54 -5.500,-65.500Z" fill="url(#hood)"/>
+   <path d="M-6.500,-41.800q7,2 14,0" fill="none" stroke="#17614c" stroke-width="1"/><path d="M-6.500,-64.500q0,-5.500 6,-4.500l5,3.500q-5,3 -11,1z" fill="#1c7c62"/>
+   <path d="M3.500,-65q2.500,6 .5,12q-2,4 -8.500,5" fill="none" stroke="#4c3180" stroke-width="2"/>
+   <path id="armN" fill="none" stroke="#2c9a7c" stroke-width="6"/><circle id="hN" r="2.800" fill="#efc29b"/>
+   <path d="M-4.500,-78C-5,-84 8,-87 9.500,-79C9.700,-77.500 9.300,-77 10,-75.800L11,-73.800Q10.800,-73 9.700,-73L9.600,-71Q9.300,-68.500 6,-68.500Q1,-68.500 -1.500,-72Z" fill="url(#skin)"/>
+   <path d="M-3,-70.500C-8.500,-74 -8,-86 .5,-88C6,-89.500 11.500,-86.500 10.500,-81Q8,-82 5.500,-81.500Q4,-79 2.600,-78.800L2.500,-75.500L.8,-75.500Q-.8,-72 -3,-70.500Z" fill="url(#hair)"/><path d="M-4,-82q3,-4.500 8,-4" fill="none" stroke="#94694a" stroke-width="1" opacity=".8"/>
+   <ellipse cx="1" cy="-75.300" rx="1.500" ry="2.100" fill="#e6b48c" stroke="#b9805a" stroke-width=".5"/>
+   <ellipse cx="7.600" cy="-77" rx=".75" ry="1.150" fill="#2a1a12"/><path d="M6.300,-79.300q1.500,-.9 2.700,-.2" fill="none" stroke="#352117" stroke-width=".8"/><path d="M7,-70.900q1.300,.5 2.500,-.2" fill="none" stroke="#a6573f" stroke-width=".8"/>
+  </g></g>
+  <circle cy="2" r="4.500" fill="var(--vec)" stroke="var(--bg)" stroke-width="1.500"/><rect class="ring" x="-22" y="-95" width="44" height="102" rx="8"/></g>
+</svg></div>
+
+<div class="grid" id="free">
+ <div class="card">
+  <p class="lbl">Θέση του μαθητή</p>
+  <div class="big"><span class="v">x</span> = <span id="val"></span></div>
+  <dl><dt>Μέτρο</dt><dd id="mag"></dd><dt>Διεύθυνση</dt><dd>η ευθεία του άξονα x</dd><dt>Φορά</dt><dd id="dir"></dd></dl>
+  <p class="msg" id="msg" aria-live="polite"></p>
+ </div>
+ <div class="card">
+  <p class="lbl">Μαθητής</p>
+  <div class="row"><button class="btn" data-mv="b-">◀ Αριστερά</button><button class="btn" data-mv="b+">Δεξιά ▶</button></div>
+  <p class="lbl">Σημείο Ο</p>
+  <div class="row"><button class="btn" data-mv="o-">◀ Αριστερά</button><button class="btn" data-mv="o+">Δεξιά ▶</button></div>
+  <p class="lbl">Θετική φορά</p>
+  <div class="row"><button class="btn" id="sL">◀ προς τα αριστερά</button><button class="btn" id="sR">προς τα δεξιά ▶</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="vec" aria-pressed="true">Διάνυσμα θέσης</button><button class="btn" id="reset">Από την αρχή</button></div>
+ </div>
+</div>
+
+<div class="card" id="task" style="margin-top:16px" hidden>
+ <p class="lbl">Σωστές απαντήσεις: <b id="score">0</b></p>
+ <p class="task" id="q" aria-live="polite"></p>
+ <div class="row" id="opts"></div>
+ <p class="fb" id="fb" aria-live="polite"></p>
+ <div class="row"><button class="btn main" id="chk">Έλεγξε</button><button class="btn" id="next">Επόμενη πρόκληση</button></div>
+</div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('svg'),N=10,STEP=.5,AX=190,HO=298,VY=248;
+const start=()=>({o:5,b:7,s:1});
+let face=1,S=start(),mode='free',showV=true,T=null,score=0,W=700;
+const U=10; /* μέτρα ανά υποδιαίρεση */
+const num=v=>String(Math.abs(v)*U).replace('.',',');
+const sg=v=>v>0?'+'+num(v):v<0?'−'+num(v):'0';
+const pos=()=>S.s*(S.b-S.o);
+const clamp=v=>Math.max(0,Math.min(N,Math.round(v/STEP)*STEP));
+const M=()=>W<520?26:48, X=w=>M()+w*(W-2*M())/N;
+const can=k=>mode==='free'||(T&&!T.done&&((T.k==='put'&&k==='b')||(T.k==='org'&&k==='o')));
+
+function scenery(){
+ const f=W<520?.74:1.05,win=(x,y,w,h)=>`<rect x="${x-1.5}" y="${y-1.5}" width="${w+3}" height="${h+3}" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gl)"/><path d="M${x+w/2},${y}v${h}M${x},${y+h*.45}h${w}" stroke="#fff" stroke-width="1.2"/><path d="M${x-2.5},${y+h+2}h${w+5}" stroke="#b9a684" stroke-width="1.6"/>`;
+ const at=(w,g,n,h)=>`<g transform="translate(${X(w)},${AX-3}) scale(${f})">${g}</g><text x="${X(w)}" y="${AX-h*f-9}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#46536a">${n}</text>`;
+ const shade=w=>`<ellipse cx="4" cy="0" rx="${w}" ry="3.5" fill="#26401c" opacity=".22"/>`;
+ let tiles='';for(let y=-70;y<-44;y+=5.5){const k=(y+78)/34*41;tiles+=`<path d="M${-k},${y}H${k}" stroke="#8b3f24" stroke-width=".8" opacity=".55"/>`}
+ const house=shade(42)+`<rect x="15" y="-77" width="8" height="20" fill="#b98a6c"/><rect x="13.500" y="-79" width="11" height="3.500" fill="#8d6248"/><rect x="-33" y="-46" width="66" height="46" fill="url(#wall)"/><path d="M-33,-46h66v5q-33,3 -66,0z" fill="#7d5a35" opacity=".28"/><rect x="-33" y="-5" width="66" height="5" fill="#b5a58a"/>
+ <path d="M-41,-44L0,-78L41,-44Z" fill="url(#roof)"/>${tiles}<path d="M-42,-43.500L0,-78.500L42,-43.500" fill="none" stroke="#8b3f24" stroke-width="2.500" stroke-linejoin="round"/>
+ <rect x="-8" y="-31" width="16" height="31" fill="#fff"/><rect x="-6.500" y="-29.500" width="13" height="29.500" fill="url(#door)"/><path d="M-4,-26h8v9h-8zM-4,-14h8v10h-8z" fill="none" stroke="#4f2f16" stroke-width=".9"/><circle cx="4.500" cy="-14.500" r="1" fill="#e8c25a"/><rect x="-11" y="-2.500" width="22" height="2.500" fill="#cfc4b0"/>${win(-27,-32,13,14)}${win(14,-32,13,14)}`;
+ const bl=[[-19,-46,15],[19,-47,15],[-10,-39,13],[11,-38,13],[-13,-64,15],[14,-65,14],[0,-75,15],[0,-54,18]];
+ const tree=shade(30)+`<path d="M-5.500,0Q-3,-12 -4,-34L-13,-46M4,0" fill="none"/><path d="M-9,0Q-4,-5 -4,-16L-4,-36L4,-36L4,-16Q4,-5 9,0Z" fill="url(#trunk)"/><path d="M-1.500,-4V-30M1.500,-8V-24" stroke="#4a311e" stroke-width=".7" opacity=".6"/><path d="M-2,-30L-14,-46M2,-30L14,-46" stroke="#6b4b31" stroke-width="3.500"/>`
+ +bl.map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#leaf)"/>`).join('')
+ +[[-20,-52],[-9,-72],[4,-81],[-14,-42],[10,-62],[18,-52],[-3,-58],[2,-46],[-4,-66],[15,-72]].map(q=>`<path d="M${q[0]-4},${q[1]+1}q2,-4 4,-1q2,-3 4,1" fill="none" stroke="#c2e08f" stroke-width="1.100" opacity=".65"/>`).join('');
+ let ws='';for(const x of[-54,-36,24,42])for(const y of[-57,-29])ws+=win(x,y,12,15);
+ const school=shade(66)+`<rect x="-60" y="-66" width="120" height="66" fill="url(#sch)"/><rect x="-63" y="-70" width="126" height="5" fill="#c9683f"/><path d="M-60,-65h120v3h-120z" fill="#7d5a35" opacity=".25"/><path d="M-60,-35h120" stroke="#cdb488" stroke-width="2"/><rect x="-60" y="-6" width="120" height="6" fill="#b09c7a"/>${ws}
+ <rect x="-18" y="-72" width="36" height="72" fill="#fdf6e6"/><path d="M-22,-71L0,-86L22,-71Z" fill="#f3e4c4" stroke="#c9683f" stroke-width="2.500" stroke-linejoin="round"/><circle cy="-76" r="3.400" fill="#fff" stroke="#6d6250" stroke-width=".9"/><path d="M0,-78v2h1.500" fill="none" stroke="#333" stroke-width=".8"/>
+ <rect x="-16.500" y="-66" width="33" height="9" rx="1" fill="#2c5c94"/><text y="-59.200" text-anchor="middle" font-size="6.200" font-weight="800" fill="#fff">ΣΧΟΛΕΙΟ</text>${win(-12,-52,9,13)}${win(3,-52,9,13)}
+ <path d="M-11,-4V-25Q0,-34 11,-25V-4Z" fill="#fff"/><path d="M-9,-4V-24Q0,-31 9,-24V-4Z" fill="#2f5f86"/><path d="M0,-27.500V-4" stroke="#fff" stroke-width="1"/><path d="M-7,-22h5v9h-5zM2,-22h5v9h-5z" fill="url(#gl)"/><rect x="-14" y="-5" width="28" height="2.600" fill="#e5dac4"/><rect x="-17" y="-2.600" width="34" height="2.600" fill="#cfc2a8"/>`;
+ const hill=(x,w,h,c)=>`<path d="M${x-w},${AX}Q${x},${AX-h*2} ${x+w},${AX}Z" fill="${c}"/>`;
+ return hill(W*.2,W*.34,34,'#cfe2d3')+hill(W*.72,W*.4,42,'#d6e6da')+`<rect x="0" y="${AX-7}" width="${W}" height="7" fill="url(#gr)"/>`+at(1,house,'σπίτι',80)+at(4,tree,'δέντρο',91)+at(8.5,school,'σχολείο',89);
+}
+const POSE=[{n:['M0,-41L6,-22L9,-6',9,0,0],f:['M0,-41L-1,-22L-11,-8',-11,-2,24],an:['M0,-62L-5,-52L-2,-43',-1.5,-41],af:['M1,-62L7,-53L13,-48',14,-47]},
+{f:['M0,-41L6,-22L9,-6',9,0,0],n:['M0,-41L-1,-22L-11,-8',-11,-2,24],af:['M1,-62L-5,-52L-2,-43',-1.5,-41],an:['M0,-62L5,-52L12,-48',14,-47]}];
+function kid(){const p=POSE[Math.round(S.b/STEP)%2];
+ for(const [l,h,a] of [['n','N','an'],['f','F','af']]){$('leg'+h).setAttribute('d',p[l][0]);$('sh'+h).setAttribute('transform',`translate(${p[l][1]},${p[l][2]}) rotate(${p[l][3]})`);$('arm'+h).setAttribute('d',p[a][0]);$('h'+h).setAttribute('cx',p[a][1]);$('h'+h).setAttribute('cy',p[a][2])}
+ $('kz').setAttribute('transform',`scale(${W<520?.86:1})`)}
+function half(a,b,positive){
+ const w=b-a;if(w<24)return '';const c=positive?'var(--pos)':'var(--neg)',m=(a+b)/2,n=positive?'θετικός ημιάξονας':'αρνητικός ημιάξονας',sy=positive?'+':'−';
+ return `<text x="${m}" y="30" text-anchor="middle" fill="${c}"><tspan font-size="26" font-weight="800">${sy}</tspan></text>`+(w>135?`<text x="${m}" y="48" text-anchor="middle" fill="${c}" font-size="13" font-weight="600">${n}</text>`:'');
+}
+function draw(){
+ W=svg.clientWidth||W;svg.setAttribute('viewBox',`0 0 ${W} 330`);
+ const ox=X(S.o),bx=X(S.b),r=S.s>0,L=6,R=W-6,task=mode==='task',hide=task&&!T.done;
+ const cl=r?'var(--neg)':'var(--pos)',cr=r?'var(--pos)':'var(--neg)';
+ let g=`<rect width="${W}" height="${AX}" fill="url(#sky)"/>`+scenery()+half(M(),ox,!r)+half(ox,W-M(),r);kid();
+ g+=`<line x1="${L+(r?0:8)}" y1="${AX}" x2="${ox}" y2="${AX}" stroke="${cl}" stroke-width="4"/><line x1="${ox}" y1="${AX}" x2="${R-(r?8:0)}" y2="${AX}" stroke="${cr}" stroke-width="4"/>`;
+ g+=r?`<path d="M${R},${AX}l-13,-7v14z" fill="${cr}"/>`:`<path d="M${L},${AX}l13,-7v14z" fill="${cl}"/>`;
+ for(let i=0;i<=N*2;i++){const w=i/2,x=X(w),maj=i%2===0;g+=`<line x1="${x}" y1="${AX}" x2="${x}" y2="${AX+(maj?10:6)}" stroke="var(--ink)" stroke-width="${maj?2:1}"/>`}
+ for(let k=-N;k<=N;k++){const w=S.o+S.s*k;if(w<0||w>N)continue;if(hide&&k!==0&&k!==1)continue;g+=`<text x="${X(w)}" y="${AX+27}" text-anchor="middle" font-size="${W<520?11.5:15}" font-weight="${k?600:800}" fill="${k>0?'var(--pos)':k<0?'var(--neg)':'var(--ink)'}">${sg(k)}</text>`}
+ g+=`<text x="${r?W-8:8}" y="${AX+48}" text-anchor="${r?'end':'start'}" font-size="14" fill="var(--ink)">x (m)</text><text x="${r?8:W-8}" y="${AX+48}" text-anchor="${r?'start':'end'}" font-size="14" fill="var(--ink)">x′</text>`;
+ g+=`<line x1="${ox}" y1="${AX+32}" x2="${ox}" y2="${HO-17}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+ if(showV&&!hide&&S.b!==S.o){const d=Math.sign(bx-ox),m=(ox+bx)/2;
+  g+=`<line x1="${bx}" y1="${AX+32}" x2="${bx}" y2="${VY+8}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4"/><line x1="${ox}" y1="${VY}" x2="${bx-d*10}" y2="${VY}" stroke="var(--vec)" stroke-width="4"/><path d="M${bx},${VY}l${-d*13},-7v14z" fill="var(--vec)"/>`;
+  const lx=Math.abs(bx-ox)<70?bx+d*18:m, ly=Math.abs(bx-ox)<70?VY+6:VY+26;
+  g+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-family="Noto Serif,Georgia,serif" font-style="italic" font-weight="700" font-size="20" fill="var(--vec)">x</text><path d="M${lx-6},${ly-15}h12m-4,-3l4,3l-4,3" fill="none" stroke="var(--vec)" stroke-width="1.6"/>`}
+ $('back').innerHTML=g;
+ $('hO').setAttribute('transform',`translate(${ox},${HO})`);$('hB').setAttribute('transform',`translate(${bx},${AX-2})`);
+ $('kid').setAttribute('transform',`scale(${face},1)`);
+ for(const [k,id] of [['o','hO'],['b','hB']]){const e=$(id);e.classList.toggle('off',!can(k));e.setAttribute('aria-disabled',String(!can(k)));e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',N);e.setAttribute('aria-valuenow',S[k]);e.setAttribute('aria-valuetext',k==='b'&&!hide?`θέση ${sg(pos())} μέτρα`:`${num(S[k])} μέτρα από το αριστερό άκρο`)}
+ const x=pos();
+ $('val').textContent=sg(x)+' m';$('val').style.color=x>0?'var(--pos)':x<0?'var(--neg)':'';
+ $('mag').textContent=num(x)+' m';
+ $('dir').textContent=x===0?'δεν ορίζεται (μηδενικό διάνυσμα)':`από το Ο προς ${S.b>S.o?'τα δεξιά':'τα αριστερά'} (${x>0?'θετική':'αρνητική'})`;
+ $('msg').textContent=x===0?'Ο μαθητής βρίσκεται ακριβώς στο σημείο Ο.':`Ο μαθητής απέχει ${num(x)} m από το Ο και βρίσκεται στον ${x>0?'θετικό':'αρνητικό'} ημιάξονα.`;
+ $('sR').setAttribute('aria-pressed',String(r));$('sL').setAttribute('aria-pressed',String(!r));
+ for(const e of document.querySelectorAll('[data-mv]')){const v=S[e.dataset.mv[0]];e.disabled=e.dataset.mv[1]==='+'?v>=N:v<=0}
+}
+function move(k,v){if(!can(k))return;v=clamp(v);if(v===S[k])return;if(k==='b')face=v>S.b?1:-1;S[k]=v;if(mode==='task'){$('fb').textContent=''}draw()}
+for(const [k,id] of [['o','hO'],['b','hB']]){const e=$(id);let off=null;
+ const wx=ev=>(ev.clientX-svg.getBoundingClientRect().left-M())/((W-2*M())/N);
+ e.addEventListener('pointerdown',ev=>{if(!can(k))return;e.setPointerCapture(ev.pointerId);off=wx(ev)-S[k]});
+ e.addEventListener('pointermove',ev=>{if(off!==null)move(k,wx(ev)-off)});
+ for(const t of ['pointerup','pointercancel'])e.addEventListener(t,()=>{off=null});
+ e.addEventListener('keydown',ev=>{const d={ArrowLeft:-STEP,ArrowDown:-STEP,ArrowRight:STEP,ArrowUp:STEP}[ev.key];if(d){ev.preventDefault();move(k,S[k]+d)}});
+}
+document.querySelectorAll('[data-mv]').forEach(e=>e.onclick=()=>{const k=e.dataset.mv[0];move(k,S[k]+(e.dataset.mv[1]==='+'?STEP:-STEP))});
+$('sR').onclick=()=>{S.s=1;draw()};$('sL').onclick=()=>{S.s=-1;draw()};
+$('vec').onclick=()=>{showV=!showV;$('vec').setAttribute('aria-pressed',String(showV));draw()};
+$('reset').onclick=()=>{S=start();draw()};
+
+/* Προκλήσεις */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),KINDS=['read','put','org'];let turn=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function newTask(){
+ const k=KINDS[turn++%3];S={o:rnd(2,8),b:0,s:Math.random()<.5?1:-1};
+ const spots=[];for(let w=0;w<=N;w++)if(Math.abs(w-S.o)>=2)spots.push(w);
+ const goal=spots[rnd(0,spots.length-1)],t=S.s*(goal-S.o);
+ T={k,t,done:false};
+ if(k==='read'){S.b=goal;$('q').textContent='Ποια είναι η θέση του μαθητή;'}
+ if(k==='put'){S.b=S.o;$('q').textContent=`Σύρε τον μαθητή στη θέση x = ${sg(t)} m.`}
+ if(k==='org'){S.b=goal;const c=[2,3,4,5,6,7,8].filter(w=>w!==S.o&&w!==goal);S.o=c[rnd(0,c.length-1)];$('q').textContent=`Σύρε το σημείο Ο ώστε η θέση του μαθητή να γίνει x = ${sg(t)} m.`}
+ $('opts').innerHTML='';
+ if(k==='read'){const n=Math.abs(t)+(Math.random()<.5?1:-1);shuffle([t,-t,n,-n]).forEach(v=>{const b=document.createElement('button');b.className='btn';b.textContent=sg(v)+' m';b.onclick=()=>answer(v,b);$('opts').append(b)})}
+ $('chk').hidden=k==='read';$('chk').disabled=false;$('fb').textContent='';$('fb').className='fb';draw()}
+function answer(v,btn){
+ if(T.done)return;const f=$('fb');
+ if(v===T.t){T.done=true;score++;$('score').textContent=score;f.className='fb good';f.textContent=`Σωστά! Ο μαθητής απέχει ${num(v)} m από το Ο και βρίσκεται στον ${v>0?'θετικό':'αρνητικό'} ημιάξονα.`;$('chk').disabled=true;for(const b of $('opts').children)b.disabled=true;if(btn)btn.setAttribute('aria-pressed','true');draw();return}
+ f.className='fb bad';if(btn)btn.disabled=true;
+ f.textContent=v===-T.t?'Η απόσταση από το Ο είναι σωστή, αλλά το πρόσημο όχι. Κοίτα ποια είναι η θετική φορά.':Math.sign(v)===Math.sign(T.t)?'Το πρόσημο είναι σωστό. Μέτρησε ξανά την απόσταση από το Ο.':v===0?'Ο μαθητής βρίσκεται πάνω στο Ο, άρα x = 0.':'Μέτρησε την απόσταση από το Ο και έλεγξε σε ποιον ημιάξονα βρίσκεται ο μαθητής.'}
+$('chk').onclick=()=>answer(pos());$('next').onclick=newTask;
+function setMode(m){if(m===mode)return;mode=m;$('mFree').setAttribute('aria-pressed',String(m==='free'));$('mTask').setAttribute('aria-pressed',String(m==='task'));$('free').hidden=m!=='free';$('task').hidden=m!=='task';if(m==='task')newTask();else{S=start();T=null;draw()}}
+$('mFree').onclick=()=>setMode('free');$('mTask').onclick=()=>setMode('task');
+new ResizeObserver(draw).observe(svg);draw();
+}
+</script>
+</body>
+</html>
