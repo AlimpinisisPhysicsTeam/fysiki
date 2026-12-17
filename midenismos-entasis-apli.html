@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Πού μηδενίζεται η ένταση g</title>
-<meta name="claude:search" content="Διαδραστική εφαρμογή Φυσικής για μαθητές Λυκείου: βρίσκει το σημείο ανάμεσα σε δύο σώματα όπου μηδενίζεται η ένταση του πεδίου βαρύτητας. Ο μαθητής σέρνει ένα σημείο πάνω στην ευθεία, βλέπει τα διανύσματα των δύο εντάσεων να αλλάζουν. Μπορεί να αλλάξει μάζες και απόσταση. Έχει έτοιμα παραδείγματα όπως Γη–Σελήνη, σε νυχτερινό διαστημικό σχήμα.">
+<meta name="claude:search" content="Διαδραστική εφαρμογή Φυσικής για μαθητές Λυκείου: βρίσκει το σημείο ανάμεσα σε δύο σώματα όπου μηδενίζεται η ένταση του πεδίου βαρύτητας. Ο μαθητής σέρνει ένα σημείο πάνω στην ευθεία, βλέπει τα διανύσματα των δύο εντάσεων να αλλάζουν. Μπορεί να αλλάξει μάζες και απόσταση. Έχει έτοιμα παραδείγματα όπως Γη–Σελήνη.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&family=Noto+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ήρεμη, σχολική, καθαρή — σαν καλό φύλλο εργασίας
    IDEA: χάρτης τροχιάς — το διάστημα ανάμεσα σε δύο ουράνια σώματα
    PICTURE: ζωντανό σχήμα με Σ1, Σ2, σημείο Γ που σέρνεται και τα διανύσματα g1, g2
-   COLOUR AND TYPE: νυχτερινό διάστημα, μπλε (g1), κοραλλί (g2), ματζέντα για το σημείο μηδενισμού · Commissioner + Noto Serif για τα σύμβολα
+   COLOUR AND TYPE: λευκό φόντο, μπλε (g1), κοραλλί (g2), ματζέντα για το σημείο μηδενισμού · Commissioner + Noto Serif για τα σύμβολα
    LAYOUT: τίτλος, σχήμα, χειριστήρια, τέσσερα βήματα σε στήλη */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1022);--ink:light-dark(#141a2b,#e8ecf6);--mute:light-dark(#5a6378,#9aa4bb);--line:light-dark(#dde2ec,#26304a);--card:light-dark(#f5f7fb,#121a33);--sky:#0d1631;--g1:#5fb4ff;--g2:#ff8a65;--zero:#ff4fa3;--ok:light-dark(#0a7d55,#4fd6a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#141a2b;--mute:#5a6378;--line:#dde2ec;--card:#f5f7fb;--sky:#ffffff;--g1:#1f6fd0;--g2:#cf4a17;--zero:#d11a75;--ok:#0a7d55}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
@@ -28,7 +27,7 @@ h2{font-size:20px;margin:0 0 6px}
 <body>
 <style>
 .intro{color:var(--mute);max-width:62ch;margin:0}
-.sky{background:var(--sky);color:#e8ecf6;border-radius:18px;padding:14px 14px 10px;margin-top:20px;box-shadow:0 10px 30px #0b10223a}
+.sky{background:var(--sky);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px;margin-top:20px}
 .fig{position:relative;height:clamp(230px,36vw,320px);touch-action:none;cursor:grab}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:6px 4px 2px;font-size:15px}
@@ -37,7 +36,7 @@ h2{font-size:20px;margin:0 0 6px}
 .btn{font:600 15px/1 Commissioner,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .btn.solid{background:var(--zero);border-color:var(--zero);color:#fff}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--zero);outline-offset:2px}
-.hint{color:#9aa4bb;font-size:13px;margin:4px 4px 0}
+.hint{color:var(--mute);font-size:13px;margin:4px 4px 0}
 </style>
 <section class="band">
 <div class="wrap">
@@ -108,28 +107,27 @@ function geom(){const W=fig.clientWidth,H=fig.clientHeight,pad=W<520?18:34;retur
 function clampPos(u){u=Math.max(-0.28,Math.min(1.28,u));if(Math.abs(u)<0.04)u=u<0?-0.04:0.04;if(Math.abs(1-u)<0.04)u=u>1?1.04:0.96;return u}
 function arrow(x1,y,x2,col,lab,above){if(Math.abs(x2-x1)<2)return '';const dir=Math.sign(x2-x1),h=9;
  return `<line x1="${x1}" y1="${y}" x2="${x2-dir*h}" y2="${y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x2},${y} L${x2-dir*h*1.4},${y-6} L${x2-dir*h*1.4},${y+6}Z" fill="${col}"/><text x="${x2}" y="${above?y-10:y+22}" text-anchor="${dir>0?'end':'start'}" fill="${col}" font-size="15" font-family="Noto Serif,serif" font-style="italic" font-weight="700">${lab}</text>`}
-function dim(xa,xb,y,lab){if(xb-xa<24)return '';return `<g stroke="#8ea0c8" stroke-width="1.2"><line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}"/><line x1="${xa}" y1="${y-5}" x2="${xa}" y2="${y+5}"/><line x1="${xb}" y1="${y-5}" x2="${xb}" y2="${y+5}"/></g><rect x="${(xa+xb)/2-26}" y="${y-10}" width="52" height="20" fill="#0d1631"/><text x="${(xa+xb)/2}" y="${y+5}" text-anchor="middle" fill="#c9d3ea" font-size="14" font-family="Noto Serif,serif" font-style="italic">${lab}</text>`}
+function dim(xa,xb,y,lab){if(xb-xa<24)return '';return `<g stroke="#7c879d" stroke-width="1.2"><line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}"/><line x1="${xa}" y1="${y-5}" x2="${xa}" y2="${y+5}"/><line x1="${xb}" y1="${y-5}" x2="${xb}" y2="${y+5}"/></g><rect x="${(xa+xb)/2-26}" y="${y-10}" width="52" height="20" fill="#ffffff"/><text x="${(xa+xb)/2}" y="${y+5}" text-anchor="middle" fill="#3d475c" font-size="14" font-family="Noto Serif,serif" font-style="italic">${lab}</text>`}
 function rad(m,mm){return Math.min(30,11+7*Math.log10(m/mm))}
 
 function draw(){
  const {W,H,pad,y,X}=geom();if(!W)return;
- if(!valid()){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#c9d3ea" font-size="16">Γράψε θετικές τιμές για m₁, m₂ και d</text>`;$('msg').textContent='';return}
+ if(!valid()){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#3d475c" font-size="16">Γράψε θετικές τιμές για m₁, m₂ και d</text>`;$('msg').textContent='';return}
  const mm=Math.min(S.m1,S.m2),rA=rad(S.m1,mm),rB=rad(S.m2,mm),xA=X(0),xB=X(1),xG=X(pos),z=u0(),xZ=X(z);
  const g1=S.m1/pos**2,g2=S.m2/(1-pos)**2,gs=S.m1/z**2,sc=Math.min(80,(W-2*pad)*0.16),len=g=>Math.min(W*0.3,sc*g/gs);
  const d1=pos>0?-1:1,d2=pos<1?1:-1;
- let s=`<defs><radialGradient id="ga" cx=".35" cy=".35"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f5fb0"/></radialGradient><radialGradient id="gb" cx=".35" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8b93a6"/></radialGradient></defs>`;
- for(let i=0;i<40;i++){const sx=(i*137.5%1)*W,sy=((i*71.3)%97)/97*H;s+=`<circle cx="${(i*97.31)%W}" cy="${sy}" r="${i%5?0.8:1.3}" fill="#fff" opacity="${0.25+(i%4)*0.12}"/>`}
- s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#3a4870" stroke-width="1.5" stroke-dasharray="4 6"/>`;
- s+=`<line x1="${xA}" y1="${y}" x2="${xB}" y2="${y}" stroke="#7f8fb8" stroke-width="2"/>`;
+ let s=`<defs><radialGradient id="ga" cx=".35" cy=".35"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f5fb0"/></radialGradient><radialGradient id="gb" cx=".35" cy=".35"><stop offset="0" stop-color="#eceff4"/><stop offset="1" stop-color="#7d869a"/></radialGradient></defs>`;
+ s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#b4bccb" stroke-width="1.5" stroke-dasharray="4 6"/>`;
+ s+=`<line x1="${xA}" y1="${y}" x2="${xB}" y2="${y}" stroke="#7c879d" stroke-width="2"/>`;
  s+=dim(xA,xB,y-rA-34>18?y-62:22,'d');
  if(pos>0&&pos<1){s+=dim(xA,xG,y+58,'x');s+=dim(xG,xB,y+58,'d − x')}
- s+=`<line x1="${xZ}" y1="${y-20}" x2="${xZ}" y2="${y+20}" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
+ s+=`<line x1="${xZ}" y1="${y-20}" x2="${xZ}" y2="${y+20}" stroke="#d11a75" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
  s+=`<circle cx="${xA}" cy="${y}" r="${rA}" fill="url(#ga)"/><circle cx="${xB}" cy="${y}" r="${rB}" fill="url(#gb)"/>`;
- s+=`<text x="${xA}" y="${y+rA+20}" text-anchor="middle" fill="#e8ecf6" font-size="14" font-weight="600">${S.a} (Α)</text><text x="${xB}" y="${y+rB+20}" text-anchor="middle" fill="#e8ecf6" font-size="14" font-weight="600">${S.b} (Β)</text>`;
- s+=arrow(xG,y-13,xG+d1*len(g1),'#5fb4ff','g₁',true);
- s+=arrow(xG,y+13,xG+d2*len(g2),'#ff8a65','g₂',false);
+ s+=`<text x="${xA}" y="${y+84}" text-anchor="middle" fill="#141a2b" font-size="14" font-weight="600">${S.a} (Α)</text><text x="${xB}" y="${y+84}" text-anchor="middle" fill="#141a2b" font-size="14" font-weight="600">${S.b} (Β)</text>`;
+ s+=arrow(xG,y-13,xG+d1*len(g1),'#1f6fd0','g₁',true);
+ s+=arrow(xG,y+13,xG+d2*len(g2),'#cf4a17','g₂',false);
  const isZ=Math.abs(pos-z)<0.004;
- s+=`<circle cx="${xG}" cy="${y}" r="16" fill="#ff4fa3" opacity="${isZ?0.35:0.15}"/><circle cx="${xG}" cy="${y}" r="7" fill="${isZ?'#ff4fa3':'#fff'}" stroke="#ff4fa3" stroke-width="2.5"/><text x="${xG}" y="${y-28>14?y-26:y+40}" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">Γ</text>`;
+ s+=`<circle cx="${xG}" cy="${y}" r="16" fill="#d11a75" opacity="${isZ?0.35:0.15}"/><circle cx="${xG}" cy="${y}" r="7" fill="${isZ?'#d11a75':'#fff'}" stroke="#d11a75" stroke-width="2.5"/><text x="${xG}" y="${y-28>14?y-26:y+40}" text-anchor="middle" fill="#141a2b" font-size="14" font-weight="800">Γ</text>`;
  svg.innerHTML=s;
  const m=$('msg');m.classList.toggle('zero',isZ);
  if(pos<0||pos>1)m.textContent='Έξω από το ΑΒ: οι εντάσεις είναι ομόρροπες και δεν εξουδετερώνονται.';
