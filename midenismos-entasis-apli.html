@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πού μηδενίζεται η ένταση g – Φυσική Α΄</title>
+<meta name="description" content="Διαδραστική προσομοίωση: το σημείο ανάμεσα σε δύο σώματα όπου μηδενίζεται η ένταση του βαρυτικού πεδίου.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light}
+:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --paper:#fff;
+  --blue:#1f5fbf; --blue-soft:#eaf1fc; --green:#1d7a4c; --green-soft:#e8f5ee;
+  --amber:#a35d00; --amber-soft:#fff4e0; --red:#c0392b; --purple:#6b3fa0; --purple-soft:#f2ecfa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px}
+.page{max-width:900px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:40px 52px}
+p{margin:10px 0}
+.eq{text-align:center;font-family:"Cambria Math","Times New Roman",serif;font-size:22px;margin:16px auto;line-height:1.9;width:fit-content;max-width:100%;border:1.5px solid #1d2433;padding:2px 14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fr>span{padding:0 4px;line-height:1.25}
+.eq sup,.m sup{font-size:.68em;vertical-align:.55em;line-height:0}.eq sub,.m sub{font-size:.68em;vertical-align:-.25em;line-height:0}
+.sim{border:2px solid #cfe0f7;border-radius:14px;margin:26px 0;background:#fbfdff;overflow:hidden;clear:both}
+.sim .sh{background:var(--blue);color:#fff;padding:9px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.sim .sh small{font-weight:400;opacity:.85}
+.sim .sb{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:16px;align-items:start}
+.sim svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
+.ctl label{display:block;font-size:14px;font-weight:600;margin:10px 0 2px}
+.ctl label span{float:right;color:var(--blue);font-family:"Cambria Math","Times New Roman",serif;font-size:16px}
+.ctl input[type=range]{width:100%}
+.ctl .out{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.ctl .out .big{font-size:19px;font-weight:700;color:var(--blue)}
+.ctl .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ctl button{font:inherit;font-size:14px;padding:5px 10px;border-radius:8px;border:1px solid #b9c9e6;background:#fff;cursor:pointer}
+.ctl button:hover{background:var(--blue-soft)}
+.ctl button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.sim .hint{grid-column:1/-1;font-size:14px;color:var(--muted);margin:0}
+main{padding:24px 16px 50px}
+.page{max-width:980px}
+.kick{color:var(--muted);font-weight:600;font-size:15px;margin:0}
+h1{font-size:clamp(24px,4vw,32px);color:var(--blue);margin:2px 0 10px;line-height:1.15}
+.lead{margin:6px 0}
+.foot{font-size:13px;color:var(--muted);margin-top:18px}
+@media (max-width:980px){main{padding:14px 8px 40px}.page{padding:18px 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.sim .sb{grid-template-columns:minmax(0,1fr);padding:12px}}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #8db4ee;outline-offset:2px}
+.ctl button{min-height:34px}
+.ctl button[aria-pressed=true],.ctl button[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.v{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.08em}
+@media (max-width:760px){.ctl button{min-height:42px}}
+.fig{position:relative;height:340px;touch-action:none;cursor:grab;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sim .fig>svg{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{min-width:0}
+.ctl input[type=number],.ctl select{width:100%;min-width:0;font:16px "Cambria Math","Times New Roman",serif;color:var(--blue);min-height:38px;padding:4px 10px;border:1px solid #b9c9e6;border-radius:8px;background:#fff}
+.drow{display:flex;gap:8px}.drow select{width:76px;flex:none}
+.nt{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+#msg{line-height:1.5;min-height:6.6em}
+.eq{white-space:nowrap}
+@media (max-width:760px){.fig{height:280px}.eq{font-size:clamp(15px,5vw,20px);padding:2px 8px}}
+</style></head><body>
+<main><div class="page">
+<p class="kick">Φυσική Α΄ Λυκείου · Θεματική Ενότητα 1 · Μεθοδολογία 10</p>
+<h1>Πού μηδενίζεται η ένταση g;</h1>
+<p class="lead">Σ’ ένα σημείο Γ ανάμεσα σε δύο σώματα οι εντάσεις g<sub>1</sub> και g<sub>2</sub> είναι αντίρροπες. Εξουδετερώνονται όταν έχουν ίσα μέτρα:</p>
+<div class="eq">g<sub>1</sub> = g<sub>2</sub> &nbsp;⇒&nbsp; G · <span class="fr"><span>m<sub>1</sub></span><span>x<sup>2</sup></span></span> = G · <span class="fr"><span>m<sub>2</sub></span><span>(d − x)<sup>2</sup></span></span></div>
+<div class="sim">
+<div class="sh">Προσομοίωση: πού μηδενίζεται η ένταση g<small>διαδραστικό</small></div>
+<div class="sb">
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Σχήμα με τα δύο σώματα, το σημείο Γ και τις εντάσεις g1 και g2"></svg></div>
+<div class="ctl">
+<div class="btns" id="presets" style="margin-top:0"></div>
+<div class="two"><div><label for="m1">Μάζα m₁ (Σ₁)</label><input id="m1" type="number" min="0.001" step="any" inputmode="decimal"></div>
+<div><label for="m2">Μάζα m₂ (Σ₂)</label><input id="m2" type="number" min="0.001" step="any" inputmode="decimal"></div></div>
+<label for="d">Απόσταση κέντρων d</label><div class="drow"><input id="d" type="number" min="0.001" step="any" inputmode="decimal"><select id="u" aria-label="Μονάδα απόστασης"><option>m</option><option>km</option></select></div>
+<p class="nt">Τις μάζες μπορείς να τις γράψεις και ως λόγο, π.χ. 81 και 1 για Μ<sub>Γ</sub> = 81·Μ<sub>Σ</sub>.</p>
+<div class="btns"><button class="on" id="snap">Πήγαινε στο σημείο μηδενισμού</button></div>
+<div class="out" id="msg" aria-live="polite"></div>
+</div>
+<p class="hint">Σύρε το σημείο Γ πάνω στην ευθεία και βρες πού εξουδετερώνονται οι δύο εντάσεις. Είναι πιο κοντά στη μεγαλύτερη ή στη μικρότερη μάζα; Σύρε το Γ και έξω από το τμήμα ΑΒ: τι γίνεται με τις φορές των εντάσεων;</p>
+</div></div>
+<p class="foot">Σύρε το Γ, άλλαξε τα δεδομένα και πάτησε τα κουμπιά για να δεις πώς αλλάζουν τα μεγέθη. Τα πολύ μεγάλα και τα πολύ μικρά βέλη δεν είναι υπό κλίμακα.</p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('svg'),fig=$('fig');
+const presets=[
+ {n:'Γη – Σελήνη',a:'Γη',b:'Σελήνη',m1:81,m2:1,d:384000,u:'km'},
+ {n:'m₁ = 4·m₂',a:'Σ₁',b:'Σ₂',m1:4,m2:1,d:3,u:'m'},
+ {n:'Ίσες μάζες',a:'Σ₁',b:'Σ₂',m1:1,m2:1,d:10,u:'m'},
+ {n:'m₂ = 9·m₁',a:'Σ₁',b:'Σ₂',m1:1,m2:9,d:8,u:'m'}
+];
+let S={...presets[0]},pos=0.5,dragging=false;
+const nf=(v,dig=3)=>{if(!isFinite(v))return '–';const a=Math.abs(v);const p=a>=1000?0:a>=100?1:a>=1?Math.min(dig,3):4;return Number(v.toFixed(p)).toLocaleString('el-GR',{maximumFractionDigits:p})};
+const lam=()=>Math.sqrt(S.m1/S.m2);
+const u0=()=>{const l=lam();return l/(l+1)};
+function valid(){return S.m1>0&&S.m2>0&&S.d>0}
+
+$('presets').innerHTML=presets.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${p.n}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S={...presets[+b.dataset.i]};pos=0.5;syncInputs();mark(+b.dataset.i);update()});
+function mark(i){for(const b of $('presets').children)b.setAttribute('aria-pressed',String(+b.dataset.i===i))}
+function syncInputs(){$('m1').value=S.m1;$('m2').value=S.m2;$('d').value=S.d;$('u').value=S.u}
+for(const id of ['m1','m2','d'])$(id).addEventListener('input',()=>{const v=parseFloat($(id).value.replace(',','.'));S[id]=v;S.a='Σ₁';S.b='Σ₂';mark(-1);update()});
+$('u').addEventListener('change',()=>{S.u=$('u').value;update()});
+$('snap').addEventListener('click',()=>{animateTo(u0())});
+
+function animateTo(t){const s=pos,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:500;
+ const f=n=>{const k=Math.min(1,(n-t0)/dur),e=1-(1-k)**3;pos=s+(t-s)*e;draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+const L=-0.3,R=1.3;
+function geom(){const W=fig.clientWidth,H=fig.clientHeight,pad=W<520?18:34;return{W,H,pad,y:H*0.52,X:u=>pad+(u-L)/(R-L)*(W-2*pad)}}
+function clampPos(u){u=Math.max(-0.28,Math.min(1.28,u));if(Math.abs(u)<0.04)u=u<0?-0.04:0.04;if(Math.abs(1-u)<0.04)u=u>1?1.04:0.96;return u}
+function arrow(x1,y,x2,col,lab,above){if(Math.abs(x2-x1)<2)return '';const dir=Math.sign(x2-x1),h=9;
+ return `<line x1="${x1}" y1="${y}" x2="${x2-dir*h}" y2="${y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x2},${y} L${x2-dir*h*1.4},${y-6} L${x2-dir*h*1.4},${y+6}Z" fill="${col}"/><text x="${x2}" y="${above?y-10:y+24}" text-anchor="${dir>0?'end':'start'}" fill="${col}" font-size="18" font-family="Times New Roman,Times,serif" font-style="italic" font-weight="700">${lab}</text><path d="M${x2-(dir>0?16:0)},${(above?y-10:y+24)-13} h12 m-4,-3 l4,3 l-4,3" fill="none" stroke="${col}" stroke-width="1.5"/>`}
+function dim(xa,xb,y,lab){if(xb-xa<24)return '';return `<g stroke="#7c879d" stroke-width="1.2"><line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}"/><line x1="${xa}" y1="${y-5}" x2="${xa}" y2="${y+5}"/><line x1="${xb}" y1="${y-5}" x2="${xb}" y2="${y+5}"/></g><rect x="${(xa+xb)/2-26}" y="${y-10}" width="52" height="20" fill="#ffffff"/><text x="${(xa+xb)/2}" y="${y+5}" text-anchor="middle" fill="#3d475c" font-size="14" font-family="Times New Roman,Times,serif" font-style="italic">${lab}</text>`}
+function rad(m,mm){return Math.min(30,11+7*Math.log10(m/mm))}
+
+function draw(){
+ const {W,H,pad,y,X}=geom();if(!W)return;
+ if(!valid()){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#3d475c" font-size="16">Γράψε θετικές τιμές για m₁, m₂ και d</text>`;$('msg').textContent='';return}
+ const mm=Math.min(S.m1,S.m2),rA=rad(S.m1,mm),rB=rad(S.m2,mm),xA=X(0),xB=X(1),xG=X(pos),z=u0(),xZ=X(z);
+ const g1=S.m1/pos**2,g2=S.m2/(1-pos)**2,gs=S.m1/z**2,sc=Math.min(80,(W-2*pad)*0.16),len=g=>Math.max(16,Math.min(W*0.2,sc*g/gs));
+ const d1=pos>0?-1:1,d2=pos<1?1:-1;
+ let s=`<defs><radialGradient id="ga" cx=".35" cy=".35"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f5fb0"/></radialGradient><radialGradient id="gb" cx=".35" cy=".35"><stop offset="0" stop-color="#eceff4"/><stop offset="1" stop-color="#7d869a"/></radialGradient></defs>`;
+ s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#b4bccb" stroke-width="1.5" stroke-dasharray="4 6"/>`;
+ s+=`<line x1="${xA}" y1="${y}" x2="${xB}" y2="${y}" stroke="#7c879d" stroke-width="2"/>`;
+ s+=dim(xA,xB,y-rA-34>18?y-62:22,'d');
+ if(pos>0&&pos<1){s+=dim(xA,xG,y+58,'x');s+=dim(xG,xB,y+58,'d − x')}
+ s+=`<line x1="${xZ}" y1="${y-20}" x2="${xZ}" y2="${y+20}" stroke="#6b3fa0" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
+ s+=`<circle cx="${xA}" cy="${y}" r="${rA}" fill="url(#ga)"/><circle cx="${xB}" cy="${y}" r="${rB}" fill="url(#gb)"/>`;
+ s+=`<text x="${xA}" y="${y+84}" text-anchor="middle" fill="#1d2433" font-size="14" font-weight="600">${S.a} (Α)</text><text x="${xB}" y="${y+84}" text-anchor="middle" fill="#1d2433" font-size="14" font-weight="600">${S.b} (Β)</text>`;
+ s+=arrow(xG,y-13,xG+d1*len(g1),'#1f5fbf','g₁',true);
+ s+=arrow(xG,y+13,xG+d2*len(g2),'#c0392b','g₂',false);
+ const isZ=Math.abs(pos-z)<0.004;
+ s+=`<circle cx="${xG}" cy="${y}" r="16" fill="#6b3fa0" opacity="${isZ?0.35:0.15}"/><circle cx="${xG}" cy="${y}" r="7" fill="${isZ?'#6b3fa0':'#fff'}" stroke="#6b3fa0" stroke-width="2.5"/><text x="${xG}" y="${y-28>14?y-26:y+40}" text-anchor="middle" fill="#1d2433" font-size="14" font-weight="800">Γ</text>`;
+ svg.innerHTML=s;
+ const out=pos<0||pos>1,k=isZ?1:g1/g2;
+ $('msg').innerHTML=`<span class="big">g₁ / g₂ = ${nf(k,2)}</span><br>`+(out?'<span class="bad">Έξω από το ΑΒ: οι εντάσεις είναι ομόρροπες και δεν εξουδετερώνονται.</span>':
+  isZ?'<span class="ok">g₁ = g₂: οι εντάσεις εξουδετερώνονται! Αυτό είναι το σημείο.</span>':
+  `<span class="bad">Αντίρροπες εντάσεις, αλλά g₁ ${k>1?'&gt;':'&lt;'} g₂</span><br>Μετακίνησε το Γ ${k>1?'προς το Β':'προς το Α'}.`);
+}
+
+function fromEvt(e){const r=fig.getBoundingClientRect(),{pad,W}=geom();const u=L+(e.clientX-r.left-pad)/(W-2*pad)*(R-L);let p=clampPos(u);if(Math.abs(p-u0())<0.012)p=u0();pos=p;draw()}
+fig.addEventListener('pointerdown',e=>{dragging=true;fig.setPointerCapture(e.pointerId);fromEvt(e)});
+fig.addEventListener('pointermove',e=>{if(dragging)fromEvt(e)});
+fig.addEventListener('pointerup',()=>dragging=false);
+fig.addEventListener('pointercancel',()=>dragging=false);
+fig.tabIndex=0;fig.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pos=clampPos(pos+(e.key==='ArrowLeft'?-0.01:0.01));draw()}});
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+function update(){if(valid())pos=clampPos(pos);draw()}
+syncInputs();update();
+}
+</script>
+</body></html>
